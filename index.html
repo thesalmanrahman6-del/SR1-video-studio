@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SR1 Media — AI Video & Auto-Audio Studio</title>
+  <title>SR1 Media — AI Video, Dialogue & SFX Studio</title>
   <link rel="icon" type="image/jpeg" href="/logo.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
       background: linear-gradient(135deg, #ffffff 0%, #eff6ff 50%, #ecfdf5 100%);
       color: #0f172a;
       min-height: 100vh;
-      padding-bottom: 240px;
+      padding-bottom: 245px;
     }
     .glass-panel {
       background: rgba(255, 255, 255, 0.92);
@@ -65,7 +65,7 @@
         <img src="/logo.jpg" alt="SR1 Logo" class="w-full h-full object-cover" />
       </div>
       <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">SR1 Media Studio</h2>
-      <p class="text-xs text-slate-500 mt-1 mb-5">Enter team PIN to unlock Video + Auto-Audio Playground</p>
+      <p class="text-xs text-slate-500 mt-1 mb-5">Enter team PIN to unlock Video, Dialogue & SFX Studio</p>
       <input id="pinInput" type="password" placeholder="••••••"
         class="w-full text-center tracking-widest text-lg font-semibold px-4 py-3 rounded-xl border border-blue-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"
         onkeydown="if(event.key==='Enter') verifyPin()" />
@@ -73,6 +73,51 @@
       <button id="pinBtn" onclick="verifyPin()" class="w-full py-3 rounded-xl font-semibold btn-primary shadow">
         Unlock Studio
       </button>
+    </div>
+  </div>
+
+  <!-- Fish Audio Voice IDs Settings Modal -->
+  <div id="voiceModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-4">
+    <div class="bg-white border border-blue-100 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Fish Audio Character Voices</h3>
+          <p class="text-[11px] text-slate-500">Auto-selected by speaker gender detected from prompt & image</p>
+        </div>
+        <button onclick="toggleVoiceModal(false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">✕</button>
+      </div>
+
+      <div class="space-y-3 text-left">
+        <div>
+          <label class="block text-xs font-bold text-blue-800 mb-1">Male Voice 1 ID (Primary Male)</label>
+          <input id="maleVoice1Input" type="text" placeholder="Fish Audio reference_id (leave default or paste custom ID)"
+            class="w-full text-xs px-3 py-2 rounded-xl border border-blue-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-blue-800 mb-1">Male Voice 2 ID (Second Male Character)</label>
+          <input id="maleVoice2Input" type="text" placeholder="Optional 2nd male voice ID for 2-male conversations"
+            class="w-full text-xs px-3 py-2 rounded-xl border border-blue-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-emerald-800 mb-1">Female Voice 1 ID (Primary Female)</label>
+          <input id="femaleVoice1Input" type="text" placeholder="Fish Audio reference_id (leave default or paste custom ID)"
+            class="w-full text-xs px-3 py-2 rounded-xl border border-emerald-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-emerald-800 mb-1">Female Voice 2 ID (Second Female Character)</label>
+          <input id="femaleVoice2Input" type="text" placeholder="Optional 2nd female voice ID for 2-female conversations"
+            class="w-full text-xs px-3 py-2 rounded-xl border border-emerald-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="resetDefaultVoices()" class="text-xs font-semibold px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-100">
+          Reset Defaults
+        </button>
+        <button onclick="saveVoiceSettings()" class="text-xs font-bold px-4 py-2 rounded-xl btn-primary shadow">
+          Save Voices
+        </button>
+      </div>
     </div>
   </div>
 
@@ -87,14 +132,17 @@
           <div class="flex items-center gap-2">
             <h1 class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">SR1 Media</h1>
             <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Auto-Audio Video Studio
+              Auto-Dialogue & SFX Studio
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 hidden sm:block">Seedance Pro Fast × MMAudio V2 • 9:16 Vertical Locked</p>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Seedance Pro Fast × Fish Audio Multi-Voice × MMAudio V2 • 9:16 Locked</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
+        <button onclick="toggleVoiceModal(true)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+          Voice IDs
+        </button>
         <span id="storageBadge" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-100">
           0 Videos
         </span>
@@ -108,7 +156,7 @@
     </div>
   </header>
 
-  <!-- Main Full-Width Gallery Canvas (Google Flow Style) -->
+  <!-- Main Full-Width Gallery Canvas -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-2">
@@ -128,12 +176,12 @@
       </div>
       <h3 class="text-base font-bold text-slate-800">Ready to Create</h3>
       <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-        Use the floating prompt dock below to describe your scene, optionally attach 1 reference frame, and generate a 9:16 video with synced MMAudio V2 sound.
+        Write one prompt below. Choose <b>Auto-Dialogue (Fish Audio)</b> so characters speak clear male/female voices automatically, or <b>Auto-SFX (MMAudio)</b> for sound effects.
       </p>
     </div>
   </main>
 
-  <!-- Google Flow / Pro Style Bottom Floating Prompt Dock -->
+  <!-- Bottom Floating Prompt Dock -->
   <div class="fixed bottom-4 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none">
     <div class="max-w-4xl mx-auto floating-dock rounded-3xl p-3.5 sm:p-4 pointer-events-auto transition-all">
 
@@ -161,13 +209,20 @@
           </div>
         </div>
 
-        <!-- Auto-Audio Toggle -->
-        <div class="flex items-center gap-2 bg-emerald-50/80 border border-emerald-200 px-3 py-1 rounded-xl">
-          <span class="text-[11px] font-bold text-emerald-800">Auto-Audio (MMAudio V2)</span>
-          <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="autoAudioToggle" class="sr-only peer" checked onchange="toggleAudioPromptInput()">
-            <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
-          </label>
+        <!-- Audio Pipeline Mode Switcher -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button type="button" id="modeDialogueBtn" onclick="setAudioMode('dialogue')"
+            class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-xs transition">
+            🗣️ Auto-Dialogue (Fish Audio)
+          </button>
+          <button type="button" id="modeSfxBtn" onclick="setAudioMode('sfx')"
+            class="text-[11px] font-bold px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
+            🔊 Auto-SFX (MMAudio)
+          </button>
+          <button type="button" id="modeSilentBtn" onclick="setAudioMode('silent')"
+            class="text-[11px] font-bold px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
+            🔇 Silent
+          </button>
         </div>
       </div>
 
@@ -194,14 +249,15 @@
           </div>
         </div>
 
-        <!-- Prompt Inputs Stack -->
+        <!-- Single Unified Prompt Input -->
         <div class="flex-1 space-y-1.5">
-          <textarea id="videoPrompt" rows="2" placeholder="Describe your 9:16 video scene, camera motion, and action..."
+          <textarea id="videoPrompt" rows="2" placeholder="Describe your 9:16 scene & character dialogue (e.g., Peigengoo says 'Where is my money?' and Pigeon Shawty replies 'I spent it all!')..."
             class="w-full text-sm px-3.5 py-2 rounded-2xl border border-blue-200/90 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none leading-snug"></textarea>
 
-          <div id="audioPromptRow" class="flex items-center gap-2">
+          <!-- Optional SFX Input (Only visible in SFX mode) -->
+          <div id="sfxPromptRow" class="hidden items-center gap-2">
             <span class="text-[11px] font-bold text-emerald-700 shrink-0 pl-1">🔊 SFX:</span>
-            <input id="audioPrompt" type="text" placeholder="Optional sound prompt (leave blank to auto-sync with video prompt)..."
+            <input id="audioPrompt" type="text" placeholder="Optional sound effects prompt (leave blank for auto-foley & ambient music)..."
               class="w-full text-xs px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
@@ -236,7 +292,9 @@
       }
     }
 
-    // 1. PIN AUTHENTICATION
+    // ==========================================
+    // 1. PIN AUTHENTICATION & VOICE SETTINGS
+    // ==========================================
     let studioPin = sessionStorage.getItem("sr1_studio_pin") || "";
 
     async function verifyPin(silent = false) {
@@ -283,7 +341,71 @@
 
     if (studioPin) verifyPin(true);
 
+    // Fish Audio Voice IDs Persistence
+    function getVoiceSettings() {
+      return {
+        male_voice_1: localStorage.getItem("sr1_male_v1") || "",
+        male_voice_2: localStorage.getItem("sr1_male_v2") || "",
+        female_voice_1: localStorage.getItem("sr1_female_v1") || "",
+        female_voice_2: localStorage.getItem("sr1_female_v2") || ""
+      };
+    }
+
+    function toggleVoiceModal(show) {
+      const modal = document.getElementById("voiceModal");
+      if (show) {
+        const v = getVoiceSettings();
+        document.getElementById("maleVoice1Input").value = v.male_voice_1;
+        document.getElementById("maleVoice2Input").value = v.male_voice_2;
+        document.getElementById("femaleVoice1Input").value = v.female_voice_1;
+        document.getElementById("femaleVoice2Input").value = v.female_voice_2;
+        modal.classList.remove("hidden");
+      } else {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function saveVoiceSettings() {
+      localStorage.setItem("sr1_male_v1", document.getElementById("maleVoice1Input").value.trim());
+      localStorage.setItem("sr1_male_v2", document.getElementById("maleVoice2Input").value.trim());
+      localStorage.setItem("sr1_female_v1", document.getElementById("femaleVoice1Input").value.trim());
+      localStorage.setItem("sr1_female_v2", document.getElementById("femaleVoice2Input").value.trim());
+      toggleVoiceModal(false);
+    }
+
+    function resetDefaultVoices() {
+      localStorage.removeItem("sr1_male_v1");
+      localStorage.removeItem("sr1_male_v2");
+      localStorage.removeItem("sr1_female_v1");
+      localStorage.removeItem("sr1_female_v2");
+      toggleVoiceModal(true);
+    }
+
+    // Audio Mode Switcher ('dialogue' | 'sfx' | 'silent')
+    let currentAudioMode = "dialogue";
+
+    function setAudioMode(mode) {
+      currentAudioMode = mode;
+      const activeCls = "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-xs transition";
+      const idleCls = "text-[11px] font-bold px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition";
+
+      document.getElementById("modeDialogueBtn").className = mode === "dialogue" ? activeCls : idleCls;
+      document.getElementById("modeSfxBtn").className = mode === "sfx" ? activeCls : idleCls;
+      document.getElementById("modeSilentBtn").className = mode === "silent" ? activeCls : idleCls;
+
+      const sfxRow = document.getElementById("sfxPromptRow");
+      if (mode === "sfx") {
+        sfxRow.classList.remove("hidden");
+        sfxRow.classList.add("flex");
+      } else {
+        sfxRow.classList.add("hidden");
+        sfxRow.classList.remove("flex");
+      }
+    }
+
+    // ==========================================
     // 2. NATIVE INDEXEDDB BLOB STORAGE
+    // ==========================================
     const DB_NAME = "SR1_VideoAudio_DB";
     const STORE_NAME = "videos";
     let dbInstance = null;
@@ -344,7 +466,9 @@
       tx.oncomplete = () => renderGallery();
     }
 
+    // ==========================================
     // 3. SINGLE REFERENCE IMAGE & PROMPT REUSE
+    // ==========================================
     let singleRefDataUrl = null;
 
     function setReferenceImage(dataUrl) {
@@ -375,11 +499,6 @@
       document.getElementById("uploadBtnLabel").classList.remove("hidden");
     }
 
-    function toggleAudioPromptInput() {
-      const enabled = document.getElementById("autoAudioToggle").checked;
-      document.getElementById("audioPromptRow").style.display = enabled ? "flex" : "none";
-    }
-
     let savedRecordsCache = {};
 
     function reuseVideoConfig(id) {
@@ -390,6 +509,7 @@
       document.getElementById("audioPrompt").value = item.audioPrompt || "";
       if (item.model) document.getElementById("modelSelect").value = item.model;
       if (item.duration) document.getElementById("durationSelect").value = String(item.duration);
+      if (item.audioMode) setAudioMode(item.audioMode);
 
       if (item.refImage) {
         setReferenceImage(item.refImage);
@@ -403,7 +523,9 @@
       setTimeout(() => promptEl.classList.remove("ring-2", "ring-emerald-400"), 1200);
     }
 
+    // ==========================================
     // 4. IN-GRID 9:16 SHIMMER PLACEHOLDER + PIPELINE
+    // ==========================================
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     let activeJobs = {};
 
@@ -441,6 +563,12 @@
       }
 
       jobs.reverse().forEach((job) => {
+        const badgeLabel = job.audioMode === "dialogue"
+          ? "🗣️ Auto-Dialogue"
+          : job.audioMode === "sfx"
+          ? "🔊 Auto-SFX"
+          : "🔇 Silent";
+
         const card = document.createElement("div");
         card.setAttribute("data-job-card", job.id);
         card.className = "glass-panel rounded-2xl overflow-hidden flex flex-col justify-between border border-blue-200 shadow-md";
@@ -459,7 +587,7 @@
             <p class="text-xs font-extrabold ${job.isError ? "text-rose-700" : "text-slate-800"}">${escapeHtml(job.stepText)}</p>
             <p class="text-[11px] ${job.isError ? "text-rose-600 break-words max-h-32 overflow-y-auto" : "text-slate-600"} mt-1.5 leading-relaxed">${escapeHtml(job.subText)}</p>
             <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-blue-700 border border-blue-100">
-              9:16 • ${job.autoAudio ? "Auto-Audio" : "Silent"}
+              9:16 • ${badgeLabel}
             </span>
           </div>
           <div class="p-3 bg-white border-t border-blue-50">
@@ -488,15 +616,16 @@
       const model = document.getElementById("modelSelect").value;
       const duration = Number(document.getElementById("durationSelect").value);
       const aspect_ratio = "9:16";
-      const autoAudio = document.getElementById("autoAudioToggle").checked;
-      const customAudioPrompt = document.getElementById("audioPrompt").value.trim();
+      const audioMode = currentAudioMode;
+      const customSfxPrompt = document.getElementById("audioPrompt").value.trim();
       const capturedRefImage = singleRefDataUrl;
+      const voices = getVoiceSettings();
 
       const jobId = Date.now().toString();
       activeJobs[jobId] = {
         id: jobId,
         prompt,
-        autoAudio,
+        audioMode,
         stepText: "Preparing 9:16 Task...",
         subText: "Connecting to SR1 Studio pipeline...",
         isError: false
@@ -526,7 +655,7 @@
         // STEP 1: Submit Video Task to Wizzx.ai
         updateJobState(
           jobId,
-          "Step 1/2: Generating Video...",
+          "Step 1/3: Generating Video...",
           `Rendering ${duration}s 9:16 frames via ${model}...`
         );
 
@@ -581,12 +710,97 @@
 
         let finalVideoUrl = silentVideoUrl;
         let hasAudio = model === "seedance-2.0-mini";
+        let audioBadgeText = model === "seedance-2.0-mini" ? "🔊 Native Audio" : "🔇 Silent";
+        let scriptSummary = "";
 
-        // STEP 2: Auto-Audio via fal.ai MMAudio V2
-        if (autoAudio && model !== "seedance-2.0-mini") {
+        // STEP 2A: AUTO-DIALOGUE MODE (OpenAI Script + Gender Detection -> Fish Audio Multi-Voice -> Merge with Video)
+        if (audioMode === "dialogue" && model !== "seedance-2.0-mini") {
           updateJobState(
             jobId,
-            "Step 2/2: Syncing Auto-Audio...",
+            "Step 2/3: Generating Character Voices...",
+            "Detecting speakers & generating Fish Audio multi-voice dialogue..."
+          );
+
+          const dlgRes = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-studio-pin": studioPin },
+            body: JSON.stringify({
+              action: "generate_dialogue_audio",
+              prompt,
+              duration,
+              image_url: bridgedImageUrl,
+              ...voices
+            })
+          });
+
+          const dlgData = await dlgRes.json();
+          if (!dlgRes.ok) {
+            throw new Error(readableErr(dlgData.error || dlgData, "Fish Audio dialogue generation failed"));
+          }
+
+          if (Array.isArray(dlgData.script)) {
+            scriptSummary = dlgData.script.map((l) => `${l.character}: "${l.text}"`).join(" | ");
+          }
+
+          updateJobState(
+            jobId,
+            "Step 3/3: Merging Dialogue & Video...",
+            "Attaching Fish Audio voices to your 9:16 video..."
+          );
+
+          const mergeSubmitRes = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-studio-pin": studioPin },
+            body: JSON.stringify({
+              action: "merge_submit",
+              video_url: silentVideoUrl,
+              audio_url: dlgData.audio_url
+            })
+          });
+
+          const mergeSubmitData = await mergeSubmitRes.json();
+          if (!mergeSubmitRes.ok) {
+            throw new Error(readableErr(mergeSubmitData.error || mergeSubmitData, "Video-Audio merge submit failed"));
+          }
+
+          const mergeReqId = mergeSubmitData.request_id;
+          let mergedUrl = null;
+
+          for (let attempt = 0; attempt < 60; attempt++) {
+            await sleep(2500);
+            const mergePollRes = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-studio-pin": studioPin },
+              body: JSON.stringify({ action: "merge_status", request_id: mergeReqId })
+            });
+            const mergePollData = await mergePollRes.json();
+
+            if (mergePollData.status === "COMPLETED") {
+              mergedUrl =
+                mergePollData.result?.video?.url ||
+                mergePollData.result?.data?.video?.url ||
+                null;
+              break;
+            }
+            if (mergePollData.status === "FAILED") {
+              throw new Error(readableErr(mergePollData.error || mergePollData, "Failed to merge dialogue with video."));
+            }
+          }
+
+          if (!mergedUrl) {
+            throw new Error("Timed out waiting for merged dialogue video.");
+          }
+
+          finalVideoUrl = mergedUrl;
+          hasAudio = true;
+          audioBadgeText = "🗣️ Fish Dialogue";
+        }
+
+        // STEP 2B: AUTO-SFX MODE (MMAudio V2)
+        if (audioMode === "sfx" && model !== "seedance-2.0-mini") {
+          updateJobState(
+            jobId,
+            "Step 2/2: Syncing Auto-SFX...",
             "Generating foley SFX & ambient audio via MMAudio V2..."
           );
 
@@ -596,7 +810,7 @@
             body: JSON.stringify({
               action: "audio_submit",
               video_url: silentVideoUrl,
-              prompt: customAudioPrompt || prompt,
+              prompt: customSfxPrompt || "crisp natural foley sound effects, ambient room tone, subtle background score, no speech",
               duration
             })
           });
@@ -636,6 +850,7 @@
 
           finalVideoUrl = mergedUrl;
           hasAudio = true;
+          audioBadgeText = "🔊 SFX Synced";
         }
 
         // STEP 3: Save Final MP4 Blob in Browser IndexedDB
@@ -651,7 +866,10 @@
         await saveVideoBlobRecord({
           id: jobId,
           prompt,
-          audioPrompt: customAudioPrompt,
+          audioPrompt: customSfxPrompt,
+          audioMode,
+          audioBadgeText,
+          scriptSummary,
           refImage: capturedRefImage,
           model,
           duration,
@@ -673,7 +891,9 @@
       }
     }
 
+    // ==========================================
     // 5. RENDER BLOB GALLERY
+    // ==========================================
     let activeBlobUrls = [];
 
     async function renderGallery() {
@@ -700,6 +920,7 @@
         savedRecordsCache[item.id] = item;
         const blobUrl = URL.createObjectURL(item.blob);
         activeBlobUrls.push(blobUrl);
+        const badgeTxt = item.audioBadgeText || (item.hasAudio ? "🔊 Audio Synced" : "🔇 Silent");
 
         return `
           <div class="glass-panel rounded-2xl overflow-hidden flex flex-col justify-between border border-blue-100 hover:border-blue-300 transition">
@@ -710,7 +931,7 @@
                   ? "bg-emerald-500 text-white"
                   : "bg-slate-700 text-white"
               }">
-                ${item.hasAudio ? "🔊 Audio Synced" : "🔇 Silent"}
+                ${escapeHtml(badgeTxt)}
               </span>
               ${
                 item.refImage
@@ -719,8 +940,13 @@
               }
             </div>
 
-            <div class="p-3.5 space-y-2.5 bg-white">
+            <div class="p-3.5 space-y-2 bg-white">
               <p class="text-xs text-slate-700 line-clamp-2 font-medium" title="${escapeHtml(item.prompt)}">${escapeHtml(item.prompt)}</p>
+              ${
+                item.scriptSummary
+                  ? `<p class="text-[11px] text-emerald-700 bg-emerald-50/70 px-2 py-1 rounded-lg line-clamp-2" title="${escapeHtml(item.scriptSummary)}">${escapeHtml(item.scriptSummary)}</p>`
+                  : ""
+              }
               <div class="flex items-center justify-between text-[11px] text-slate-400">
                 <span>${item.model} • ${item.duration}s • 9:16</span>
                 <span>${new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
