@@ -91,7 +91,7 @@ export async function handler(event, context) {
       };
     }
 
-    // 4. WIZZX.AI VIDEO SUBMIT (Seedance Pro Fast / 2.0 Mini)
+    // 4. WIZZX.AI VIDEO SUBMIT (Seedance Pro Fast / 2.0 Mini, Locked 9:16)
     if (body.action === "video_submit") {
       const wizzxKey = process.env.WIZZX_API_KEY;
       if (!wizzxKey) {
@@ -106,7 +106,7 @@ export async function handler(event, context) {
       const payload = {
         prompt: body.prompt,
         duration: Number(body.duration) || 10,
-        aspect_ratio: body.aspect_ratio || "9:16"
+        aspect_ratio: "9:16"
       };
 
       if (body.image_url) {

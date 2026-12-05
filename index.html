@@ -10,15 +10,22 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 52%, #ecfdf5 100%);
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 50%, #ecfdf5 100%);
       color: #0f172a;
       min-height: 100vh;
+      padding-bottom: 240px;
     }
     .glass-panel {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
       border: 1px solid #dbeafe;
       box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.08);
+    }
+    .floating-dock {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(20px);
+      border: 1px solid #bfdbfe;
+      box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(16, 185, 129, 0.12);
     }
     .btn-primary {
       background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
@@ -34,12 +41,12 @@
       opacity: 0.55;
       cursor: not-allowed;
     }
-    .shimmer {
-      background: linear-gradient(90deg, #eff6ff 25%, #d1fae5 50%, #eff6ff 75%);
-      background-size: 200% 100%;
-      animation: shimmerAnim 1.6s infinite;
+    .shimmer-card {
+      background: linear-gradient(110deg, #eff6ff 20%, #d1fae5 45%, #dbeafe 70%, #eff6ff 95%);
+      background-size: 250% 100%;
+      animation: shimmerWave 2s ease-in-out infinite;
     }
-    @keyframes shimmerAnim {
+    @keyframes shimmerWave {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
@@ -52,11 +59,24 @@
 
   <!-- PIN Lock Modal -->
   <div id="pinModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-4">
-    <div class="bg-white border border-blue-100 rounded-2xl max-w-sm w-full p-7 shadow-2xl text-center">
-      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
-        SR1
+    <div class="bg-white border border-blue-100 rounded-3xl max-w-sm w-full p-7 shadow-2xl text-center">
+      <!-- Custom SR1 Logo SVG -->
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-500 to-emerald-500 p-0.5 shadow-lg">
+        <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
+          <svg viewBox="0 0 120 60" class="w-12 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sr1GradModal" x1="0" y1="0" x2="120" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 42C12 46 17 49 25 49C34 49 39 45 39 39C39 33 34 31 25 29C17 27 14 25 14 20C14 15 19 12 26 12C33 12 37 15 38 19" stroke="url(#sr1GradModal)" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M51 48V13H66C73 13 78 17 78 24C78 30 73 34 66 34H51M65 34L78 48" stroke="url(#sr1GradModal)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M92 20L102 13V48M91 48H112" stroke="#10b981" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
       </div>
-      <h2 class="text-xl font-bold text-slate-900">SR1 Media Studio</h2>
+      <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">SR1 Media Studio</h2>
       <p class="text-xs text-slate-500 mt-1 mb-5">Enter team PIN to unlock Video + Auto-Audio Playground</p>
       <input id="pinInput" type="password" placeholder="••••••"
         class="w-full text-center tracking-widest text-lg font-semibold px-4 py-3 rounded-xl border border-blue-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"
@@ -72,172 +92,162 @@
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-blue-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
-          SR1
+        <!-- SR1 Custom Brand Logo -->
+        <div class="h-10 px-3 rounded-xl bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200/80 flex items-center justify-center shadow-xs">
+          <svg viewBox="0 0 120 60" class="w-11 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sr1GradNav" x1="0" y1="0" x2="120" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 42C12 46 17 49 25 49C34 49 39 45 39 39C39 33 34 31 25 29C17 27 14 25 14 20C14 15 19 12 26 12C33 12 37 15 38 19" stroke="url(#sr1GradNav)" stroke-width="7" stroke-linecap="round"/>
+            <path d="M51 48V13H66C73 13 78 17 78 24C78 30 73 34 66 34H51M65 34L78 48" stroke="url(#sr1GradNav)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M92 20L102 13V48M91 48H112" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">SR1 Media Studio</h1>
-            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Video + Auto-Audio
+            <h1 class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">SR1 Media</h1>
+            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Auto-Audio Video Studio
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 hidden sm:block">Seedance Pro Fast × MMAudio V2 • Native Blob Storage</p>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Seedance Pro Fast × MMAudio V2 • 9:16 Vertical Locked</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <span id="storageBadge" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-100">
-          0 Videos Saved
+      <div class="flex items-center gap-2">
+        <span id="storageBadge" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-100">
+          0 Videos
         </span>
-        <button onclick="clearAllVideos()" class="text-xs font-medium px-3 py-1.5 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition">
-          Clear Storage
+        <button onclick="clearAllVideos()" class="text-xs font-medium px-3 py-1.5 rounded-xl text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition">
+          Clear All
         </button>
-        <button onclick="logoutPin()" class="text-xs font-medium px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+        <button onclick="logoutPin()" class="text-xs font-medium px-3 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
           Lock
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Main Full-Width Gallery Canvas (Google Flow Style) -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <h2 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Production Feed & Local Blob Gallery</h2>
+      </div>
+      <span class="text-[11px] text-slate-400">9:16 Vertical • Saved natively in browser</span>
+    </div>
 
-    <!-- Left Control Panel -->
-    <section class="lg:col-span-5 space-y-5">
-      <div class="glass-panel rounded-2xl p-5 space-y-4">
+    <!-- Unified Gallery Grid (Active Loading Placeholders + Completed Videos) -->
+    <div id="unifiedGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
 
-        <!-- Model & Duration/Ratio -->
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Video Model</label>
-            <select id="modelSelect" class="w-full text-sm px-3 py-2.5 rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="seedance-pro-fast" selected>Seedance Pro Fast</option>
-              <option value="seedance-2.0-mini">Seedance 2.0 Mini (Native Audio)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Duration & Ratio</label>
-            <div class="flex gap-2">
-              <select id="durationSelect" class="w-1/2 text-sm px-2.5 py-2.5 rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="5">5s</option>
-                <option value="10" selected>10s</option>
-              </select>
-              <select id="ratioSelect" class="w-1/2 text-sm px-2.5 py-2.5 rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="9:16" selected>9:16</option>
-                <option value="16:9">16:9</option>
-                <option value="1:1">1:1</option>
-              </select>
-            </div>
+    <!-- Empty State -->
+    <div id="emptyState" class="glass-panel rounded-3xl p-14 text-center max-w-xl mx-auto mt-8">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-100 to-emerald-100 text-blue-600 flex items-center justify-center font-bold text-xl shadow-xs">
+        ▶
+      </div>
+      <h3 class="text-base font-bold text-slate-800">Ready to Create</h3>
+      <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+        Use the floating prompt dock below to describe your scene, optionally attach 1 reference frame, and generate a 9:16 video with synced MMAudio V2 sound.
+      </p>
+    </div>
+  </main>
+
+  <!-- Google Flow / Pro Style Bottom Floating Prompt Dock -->
+  <div class="fixed bottom-4 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none">
+    <div class="max-w-4xl mx-auto floating-dock rounded-3xl p-3.5 sm:p-4 pointer-events-auto transition-all">
+
+      <!-- Top Control Strip inside Floating Dock -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Model Selector -->
+          <select id="modelSelect" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50/60 text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="seedance-pro-fast" selected>Seedance Pro Fast</option>
+            <option value="seedance-2.0-mini">Seedance 2.0 Mini (Native Audio)</option>
+          </select>
+
+          <!-- Duration Selector -->
+          <select id="durationSelect" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-blue-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="5">5s</option>
+            <option value="10" selected>10s</option>
+          </select>
+
+          <!-- Locked 9:16 Aspect Ratio Badge -->
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold select-none" title="Aspect ratio is locked to 9:16 vertical">
+            <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>
+            </svg>
+            <span>9:16 Locked</span>
           </div>
         </div>
 
-        <!-- Auto-Audio Toggle Card -->
-        <div class="p-3.5 rounded-xl bg-gradient-to-r from-blue-50 to-emerald-50 border border-emerald-200/80 flex items-center justify-between">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span class="text-xs font-bold text-slate-800">Auto-Audio Sync (MMAudio V2)</span>
-            </div>
-            <p class="text-[11px] text-slate-600 mt-0.5">Auto-generates & merges SFX/BGM right after video renders</p>
-          </div>
+        <!-- Auto-Audio Toggle -->
+        <div class="flex items-center gap-2 bg-emerald-50/80 border border-emerald-200 px-3 py-1 rounded-xl">
+          <span class="text-[11px] font-bold text-emerald-800">Auto-Audio (MMAudio V2)</span>
           <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="autoAudioToggle" class="sr-only peer" checked onchange="toggleAudioPromptBox()">
-            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+            <input type="checkbox" id="autoAudioToggle" class="sr-only peer" checked onchange="toggleAudioPromptInput()">
+            <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
           </label>
         </div>
+      </div>
 
-        <!-- Character Presets -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-slate-700">Character Tags</label>
-            <span class="text-[11px] text-slate-400">Click to insert</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="appendCharacter('Peigengoo')" class="text-xs px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-medium transition">+ Peigengoo</button>
-            <button type="button" onclick="appendCharacter('Sanana Bex')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium transition">+ Sanana Bex</button>
-            <button type="button" onclick="appendCharacter('Pigeon Shawty')" class="text-xs px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-medium transition">+ Pigeon Shawty</button>
-            <button type="button" onclick="appendCharacter('Pigeon Wife')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium transition">+ Pigeon Wife</button>
-            <button type="button" onclick="appendCharacter('Pigeon Police')" class="text-xs px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-medium transition">+ Pigeon Police</button>
-          </div>
-        </div>
+      <!-- Main Input Row: Single Image Attachment + Video Prompt + Audio Prompt + Generate Button -->
+      <div class="flex items-end gap-2.5">
 
-        <!-- Video Prompt -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-slate-700">Video Prompt</label>
-            <button type="button" onclick="document.getElementById('videoPrompt').value=''" class="text-[11px] text-slate-400 hover:text-slate-600">Clear</button>
-          </div>
-          <textarea id="videoPrompt" rows="4" placeholder="Describe the 3D scene, camera movement, and action..."
-            class="w-full text-sm p-3 rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
-        </div>
-
-        <!-- Optional Audio Prompt -->
-        <div id="audioPromptWrapper">
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-emerald-800">Sound / Foley Prompt <span class="font-normal text-slate-400">(Optional)</span></label>
-          </div>
-          <input id="audioPrompt" type="text" placeholder="Leave blank to auto-use video prompt, or specify: footsteps, cartoon boing, city traffic..."
-            class="w-full text-xs p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-
-        <!-- Single Reference Image Upload -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-slate-700">Reference Image <span class="text-slate-400 font-normal">(Optional • 1 Frame)</span></label>
-            <button id="removeRefBtn" type="button" onclick="clearReference()" class="text-[11px] text-rose-500 hover:underline hidden">Remove Image</button>
-          </div>
-
-          <label id="uploadDropzone" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-blue-200 rounded-xl cursor-pointer bg-blue-50/40 hover:bg-blue-50 transition">
-            <span class="text-xs font-semibold text-blue-700">+ Upload Starting Frame (1 Image)</span>
-            <span class="text-[11px] text-slate-400 mt-0.5">PNG, JPG, WEBP • Auto-bridged via HTTPS</span>
+        <!-- 1-Image Reference Uploader / Thumbnail -->
+        <div class="shrink-0">
+          <label id="uploadBtnLabel" title="Attach 1 Reference Frame"
+            class="w-12 h-12 rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 hover:bg-blue-100/70 text-blue-600 flex flex-col items-center justify-center cursor-pointer transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+            </svg>
+            <span class="text-[9px] font-bold mt-0.5">+ Frame</span>
             <input id="refFileInput" type="file" accept="image/*" class="hidden" onchange="handleSingleRefUpload(event)" />
           </label>
 
-          <div id="singleRefPreview" class="hidden mt-2 relative rounded-xl overflow-hidden border border-blue-200 bg-slate-100 max-h-48">
-            <img id="singleRefImg" src="" class="w-full max-h-48 object-contain mx-auto" />
+          <div id="refThumbWrapper" class="hidden relative w-12 h-12 rounded-2xl overflow-hidden border-2 border-emerald-400 shadow-sm">
+            <img id="singleRefImg" src="" class="w-full h-full object-cover" />
+            <button type="button" onclick="clearReference()" title="Remove Image"
+              class="absolute -top-0.5 -right-0.5 w-5 h-5 bg-rose-600 text-white text-[10px] font-bold rounded-bl-lg flex items-center justify-center hover:bg-rose-700">
+              ✕
+            </button>
           </div>
         </div>
 
-        <!-- Generate Button -->
-        <button id="generateBtn" onclick="startGenerationPipeline()" class="w-full py-3.5 rounded-xl font-bold text-sm btn-primary shadow-md flex items-center justify-center gap-2">
-          <span>Generate Video with Auto-Audio</span>
+        <!-- Prompt Inputs Stack -->
+        <div class="flex-1 space-y-1.5">
+          <textarea id="videoPrompt" rows="2" placeholder="Describe your 9:16 video scene, camera motion, and action..."
+            class="w-full text-sm px-3.5 py-2 rounded-2xl border border-blue-200/90 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none leading-snug"></textarea>
+
+          <div id="audioPromptRow" class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-emerald-700 shrink-0 pl-1">🔊 SFX:</span>
+            <input id="audioPrompt" type="text" placeholder="Optional sound prompt (leave blank to auto-sync with video prompt)..."
+              class="w-full text-xs px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Generate Action Button -->
+        <button id="generateBtn" onclick="startGenerationPipeline()"
+          class="shrink-0 h-12 px-5 rounded-2xl font-bold text-sm btn-primary shadow-md flex items-center gap-2">
+          <span>Generate</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14"/>
+          </svg>
         </button>
 
       </div>
-    </section>
-
-    <!-- Right Gallery & Output Feed -->
-    <section class="lg:col-span-7 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Generated Videos (Local Blob Gallery)</h2>
-        <span class="text-xs text-slate-500">Stored directly in browser IndexedDB</span>
-      </div>
-
-      <!-- Active Jobs / Loading Placeholders -->
-      <div id="activeJobsContainer" class="space-y-4"></div>
-
-      <!-- Saved Videos Grid -->
-      <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-      <!-- Empty State -->
-      <div id="emptyState" class="glass-panel rounded-2xl p-12 text-center">
-        <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-lg">
-          ▶
-        </div>
-        <h3 class="text-sm font-bold text-slate-800">No videos generated yet</h3>
-        <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-          Write a prompt on the left (and optionally upload 1 reference image). Your video will render via Seedance and automatically receive synced audio via MMAudio V2.
-        </p>
-      </div>
-    </section>
-
-  </main>
+    </div>
+  </div>
 
   <script>
     const API_URL = "/.netlify/functions/studio";
 
+    // ==========================================
     // 1. PIN AUTHENTICATION
+    // ==========================================
     let studioPin = sessionStorage.getItem("sr1_studio_pin") || "";
 
     async function verifyPin(silent = false) {
@@ -284,7 +294,9 @@
 
     if (studioPin) verifyPin(true);
 
+    // ==========================================
     // 2. NATIVE INDEXEDDB BLOB STORAGE
+    // ==========================================
     const DB_NAME = "SR1_VideoAudio_DB";
     const STORE_NAME = "videos";
     let dbInstance = null;
@@ -345,21 +357,28 @@
       tx.oncomplete = () => renderGallery();
     }
 
-    // 3. SINGLE REFERENCE IMAGE & UI HELPERS
+    // ==========================================
+    // 3. SINGLE REFERENCE IMAGE & PROMPT REUSE
+    // ==========================================
     let singleRefDataUrl = null;
+
+    function setReferenceImage(dataUrl) {
+      if (!dataUrl) {
+        clearReference();
+        return;
+      }
+      singleRefDataUrl = dataUrl;
+      document.getElementById("singleRefImg").src = singleRefDataUrl;
+      document.getElementById("refThumbWrapper").classList.remove("hidden");
+      document.getElementById("uploadBtnLabel").classList.add("hidden");
+    }
 
     function handleSingleRefUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = (e) => {
-        singleRefDataUrl = e.target.result;
-        document.getElementById("singleRefImg").src = singleRefDataUrl;
-        document.getElementById("singleRefPreview").classList.remove("hidden");
-        document.getElementById("uploadDropzone").classList.add("hidden");
-        document.getElementById("removeRefBtn").classList.remove("hidden");
-      };
+      reader.onload = (e) => setReferenceImage(e.target.result);
       reader.readAsDataURL(file);
       event.target.value = "";
     }
@@ -367,31 +386,43 @@
     function clearReference() {
       singleRefDataUrl = null;
       document.getElementById("singleRefImg").src = "";
-      document.getElementById("singleRefPreview").classList.add("hidden");
-      document.getElementById("uploadDropzone").classList.remove("hidden");
-      document.getElementById("removeRefBtn").classList.add("hidden");
+      document.getElementById("refThumbWrapper").classList.add("hidden");
+      document.getElementById("uploadBtnLabel").classList.remove("hidden");
     }
 
-    function appendCharacter(name) {
-      const box = document.getElementById("videoPrompt");
-      const current = box.value.trim();
-      box.value = current ? `${current}, ${name}` : `${name} `;
-      box.focus();
-    }
-
-    function toggleAudioPromptBox() {
+    function toggleAudioPromptInput() {
       const enabled = document.getElementById("autoAudioToggle").checked;
-      document.getElementById("audioPromptWrapper").style.display = enabled ? "block" : "none";
+      document.getElementById("audioPromptRow").style.display = enabled ? "flex" : "none";
     }
 
-    function reusePrompt(encodedPrompt, encodedAudioPrompt) {
-      document.getElementById("videoPrompt").value = decodeURIComponent(encodedPrompt);
-      document.getElementById("audioPrompt").value = decodeURIComponent(encodedAudioPrompt || "");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    let savedRecordsCache = {};
+
+    function reuseVideoConfig(id) {
+      const item = savedRecordsCache[id];
+      if (!item) return;
+
+      document.getElementById("videoPrompt").value = item.prompt || "";
+      document.getElementById("audioPrompt").value = item.audioPrompt || "";
+      if (item.model) document.getElementById("modelSelect").value = item.model;
+      if (item.duration) document.getElementById("durationSelect").value = String(item.duration);
+
+      if (item.refImage) {
+        setReferenceImage(item.refImage);
+      } else {
+        clearReference();
+      }
+
+      const promptEl = document.getElementById("videoPrompt");
+      promptEl.focus();
+      promptEl.classList.add("ring-2", "ring-emerald-400");
+      setTimeout(() => promptEl.classList.remove("ring-2", "ring-emerald-400"), 1200);
     }
 
-    // 4. AUTO-AUDIO GENERATION PIPELINE
+    // ==========================================
+    // 4. IN-GRID 9:16 SHIMMER PLACEHOLDER + PIPELINE
+    // ==========================================
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let activeJobs = {}; // jobId -> { id, prompt, stepText, subText, isError }
 
     function extractVideoUrl(data) {
       return (
@@ -410,43 +441,58 @@
       );
     }
 
-    function createJobPlaceholder(jobId, prompt, autoAudio) {
-      const container = document.getElementById("activeJobsContainer");
-      const card = document.createElement("div");
-      card.id = `job_${jobId}`;
-      card.className = "glass-panel rounded-2xl p-4 border-l-4 border-l-blue-600 space-y-3";
-      card.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-blue-700 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping"></span>
-            <span id="statusText_${jobId}">Initializing generation...</span>
-          </span>
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-            ${autoAudio ? "Auto-Audio ON" : "Silent Mode"}
-          </span>
-        </div>
-        <div class="w-full h-44 rounded-xl shimmer flex flex-col items-center justify-center text-center p-4">
-          <p id="subStatus_${jobId}" class="text-xs font-semibold text-slate-700">Preparing task...</p>
-          <p class="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-md">${escapeHtml(prompt)}</p>
-        </div>
-      `;
-      container.prepend(card);
-      document.getElementById("emptyState").classList.add("hidden");
+    function escapeHtml(str) {
+      return (str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
-    function updateJobPlaceholder(jobId, mainText, subText, isError = false) {
-      const mainEl = document.getElementById(`statusText_${jobId}`);
-      const subEl = document.getElementById(`subStatus_${jobId}`);
-      if (mainEl) {
-        mainEl.textContent = mainText;
-        if (isError) mainEl.className = "text-xs font-bold text-rose-600";
+    function renderActivePlaceholders() {
+      const grid = document.getElementById("unifiedGalleryGrid");
+      // Remove existing job cards first
+      document.querySelectorAll("[data-job-card]").forEach((el) => el.remove());
+
+      const jobs = Object.values(activeJobs).sort((a, b) => Number(b.id) - Number(a.id));
+      if (jobs.length > 0) {
+        document.getElementById("emptyState").classList.add("hidden");
       }
-      if (subEl) subEl.textContent = subText;
+
+      jobs.reverse().forEach((job) => {
+        const card = document.createElement("div");
+        card.setAttribute("data-job-card", job.id);
+        card.className = "glass-panel rounded-2xl overflow-hidden flex flex-col justify-between border border-blue-200 shadow-md";
+        card.innerHTML = `
+          <div class="aspect-[9/16] w-full ${job.isError ? "bg-rose-50" : "shimmer-card"} relative flex flex-col items-center justify-center p-5 text-center">
+            ${
+              job.isError
+                ? `<div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg mb-3">!</div>`
+                : `<div class="w-11 h-11 rounded-2xl bg-white/90 text-blue-600 flex items-center justify-center shadow-sm mb-3">
+                     <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                     </svg>
+                   </div>`
+            }
+            <p class="text-xs font-extrabold ${job.isError ? "text-rose-700" : "text-slate-800"}">${escapeHtml(job.stepText)}</p>
+            <p class="text-[11px] ${job.isError ? "text-rose-600" : "text-slate-600"} mt-1.5 leading-relaxed">${escapeHtml(job.subText)}</p>
+            <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-blue-700 border border-blue-100">
+              9:16 • ${job.autoAudio ? "Auto-Audio" : "Silent"}
+            </span>
+          </div>
+          <div class="p-3 bg-white border-t border-blue-50">
+            <p class="text-xs text-slate-600 line-clamp-2 font-medium">${escapeHtml(job.prompt)}</p>
+          </div>
+        `;
+        grid.prepend(card);
+      });
     }
 
-    function removeJobPlaceholder(jobId) {
-      const el = document.getElementById(`job_${jobId}`);
-      if (el) el.remove();
+    function updateJobState(jobId, stepText, subText, isError = false) {
+      if (!activeJobs[jobId]) return;
+      activeJobs[jobId].stepText = stepText;
+      activeJobs[jobId].subText = subText;
+      activeJobs[jobId].isError = isError;
+      renderActivePlaceholders();
     }
 
     async function startGenerationPipeline() {
@@ -458,27 +504,36 @@
 
       const model = document.getElementById("modelSelect").value;
       const duration = Number(document.getElementById("durationSelect").value);
-      const aspect_ratio = document.getElementById("ratioSelect").value;
+      const aspect_ratio = "9:16";
       const autoAudio = document.getElementById("autoAudioToggle").checked;
       const customAudioPrompt = document.getElementById("audioPrompt").value.trim();
+      const capturedRefImage = singleRefDataUrl;
 
       const jobId = Date.now().toString();
-      createJobPlaceholder(jobId, prompt, autoAudio);
+      activeJobs[jobId] = {
+        id: jobId,
+        prompt,
+        autoAudio,
+        stepText: "Preparing 9:16 Task...",
+        subText: "Connecting to SR1 Studio pipeline...",
+        isError: false
+      };
+      renderActivePlaceholders();
 
       try {
         // STEP 0: Bridge single reference image to Public HTTPS URL via Netlify Blobs
         let bridgedImageUrl = null;
-        if (singleRefDataUrl) {
-          updateJobPlaceholder(
+        if (capturedRefImage) {
+          updateJobState(
             jobId,
-            "Uploading reference image to HTTPS bridge...",
-            "Converting local image to public URL for Seedance..."
+            "Bridging Reference Frame...",
+            "Uploading 1 starting image to HTTPS bridge..."
           );
 
           const bridgeRes = await fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-studio-pin": studioPin },
-            body: JSON.stringify({ action: "upload_ref", data_url: singleRefDataUrl })
+            body: JSON.stringify({ action: "upload_ref", data_url: capturedRefImage })
           });
           const bridgeData = await bridgeRes.json();
           if (!bridgeRes.ok) throw new Error(bridgeData.error || "Image bridge upload failed");
@@ -486,10 +541,10 @@
         }
 
         // STEP 1: Submit Video Task to Wizzx.ai
-        updateJobPlaceholder(
+        updateJobState(
           jobId,
-          "Step 1/2: Generating video via Seedance...",
-          "Rendering video frames on Wizzx..."
+          "Step 1/2: Generating Video...",
+          `Rendering ${duration}s 9:16 frames via ${model}...`
         );
 
         const createRes = await fetch(API_URL, {
@@ -540,10 +595,10 @@
 
         // STEP 2: Auto-Audio via fal.ai MMAudio V2
         if (autoAudio && model !== "seedance-2.0-mini") {
-          updateJobPlaceholder(
+          updateJobState(
             jobId,
-            "Step 2/2: Generating & syncing audio via MMAudio V2...",
-            "Video ready! Adding foley sound effects & ambience..."
+            "Step 2/2: Syncing Auto-Audio...",
+            "Generating foley SFX & ambient audio via MMAudio V2..."
           );
 
           const audioSubmitRes = await fetch(API_URL, {
@@ -595,10 +650,10 @@
         }
 
         // STEP 3: Save Final MP4 Blob in Browser IndexedDB
-        updateJobPlaceholder(
+        updateJobState(
           jobId,
-          "Finalizing: Saving MP4 Blob to browser storage...",
-          "Almost done..."
+          "Saving to Local Gallery...",
+          "Downloading final MP4 Blob..."
         );
 
         const videoFetch = await fetch(finalVideoUrl);
@@ -608,6 +663,7 @@
           id: jobId,
           prompt,
           audioPrompt: customAudioPrompt,
+          refImage: capturedRefImage,
           model,
           duration,
           aspect_ratio,
@@ -616,78 +672,85 @@
           createdAt: Date.now()
         });
 
-        removeJobPlaceholder(jobId);
+        delete activeJobs[jobId];
         await renderGallery();
       } catch (err) {
-        updateJobPlaceholder(jobId, "Generation Error", err.message, true);
-        setTimeout(() => removeJobPlaceholder(jobId), 10000);
+        updateJobState(jobId, "Generation Failed", err.message, true);
+        setTimeout(() => {
+          delete activeJobs[jobId];
+          renderActivePlaceholders();
+          renderGallery();
+        }, 9000);
       }
     }
 
-    // 5. RENDER BLOB GALLERY
-    function escapeHtml(str) {
-      return (str || "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
+    // ==========================================
+    // 5. RENDER BLOB GALLERY (9:16 ASPECT-MATCHED, NO BLACK BARS)
+    // ==========================================
     let activeBlobUrls = [];
 
     async function renderGallery() {
       activeBlobUrls.forEach((u) => URL.revokeObjectURL(u));
       activeBlobUrls = [];
+      savedRecordsCache = {};
 
       const records = await getAllVideoRecords();
-      const grid = document.getElementById("galleryGrid");
+      const grid = document.getElementById("unifiedGalleryGrid");
       const emptyState = document.getElementById("emptyState");
       const badge = document.getElementById("storageBadge");
 
-      badge.textContent = `${records.length} Video${records.length === 1 ? "" : "s"} Saved`;
+      badge.textContent = `${records.length} Video${records.length === 1 ? "" : "s"}`;
 
-      if (records.length === 0) {
+      if (records.length === 0 && Object.keys(activeJobs).length === 0) {
         grid.innerHTML = "";
         emptyState.classList.remove("hidden");
         return;
       }
 
       emptyState.classList.add("hidden");
-      grid.innerHTML = records.map((item) => {
+
+      const cardsHtml = records.map((item) => {
+        savedRecordsCache[item.id] = item;
         const blobUrl = URL.createObjectURL(item.blob);
         activeBlobUrls.push(blobUrl);
-        const encPrompt = encodeURIComponent(item.prompt || "");
-        const encAudio = encodeURIComponent(item.audioPrompt || "");
 
         return `
-          <div class="glass-panel rounded-2xl overflow-hidden flex flex-col justify-between border border-blue-100">
-            <div class="bg-slate-900 relative">
-              <video src="${blobUrl}" controls playsinline loop class="w-full max-h-80 object-contain mx-auto"></video>
+          <div class="glass-panel rounded-2xl overflow-hidden flex flex-col justify-between border border-blue-100 hover:border-blue-300 transition">
+            <!-- Exact 9:16 Container (No Black Letterbox Bars) -->
+            <div class="aspect-[9/16] w-full bg-gradient-to-br from-blue-50 to-emerald-50 relative overflow-hidden">
+              <video src="${blobUrl}" controls playsinline loop class="w-full h-full object-cover"></video>
               <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow ${
                 item.hasAudio
                   ? "bg-emerald-500 text-white"
-                  : "bg-slate-700 text-slate-200"
+                  : "bg-slate-700 text-white"
               }">
                 ${item.hasAudio ? "🔊 Audio Synced" : "🔇 Silent"}
               </span>
+              ${
+                item.refImage
+                  ? `<img src="${item.refImage}" title="Reference frame used" class="w-8 h-8 rounded-lg object-cover border-2 border-white shadow absolute top-2.5 right-2.5" />`
+                  : ""
+              }
             </div>
 
-            <div class="p-3.5 space-y-2.5">
-              <p class="text-xs text-slate-700 line-clamp-2 font-medium">${escapeHtml(item.prompt)}</p>
+            <div class="p-3.5 space-y-2.5 bg-white">
+              <p class="text-xs text-slate-700 line-clamp-2 font-medium" title="${escapeHtml(item.prompt)}">${escapeHtml(item.prompt)}</p>
               <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <span>${item.model} • ${item.duration}s • ${item.aspect_ratio}</span>
+                <span>${item.model} • ${item.duration}s • 9:16</span>
                 <span>${new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
               </div>
 
-              <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <div class="grid grid-cols-3 gap-1.5 pt-0.5">
                 <a href="${blobUrl}" download="SR1_${item.id}.mp4"
-                  class="text-center text-xs font-semibold py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                  class="text-center text-xs font-semibold py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition">
                   Download
                 </a>
-                <button onclick="reusePrompt('${encPrompt}', '${encAudio}')"
-                  class="text-xs font-semibold py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">
-                  Reuse Prompt
+                <button onclick="reuseVideoConfig('${item.id}')"
+                  class="text-xs font-semibold py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">
+                  Reuse
                 </button>
                 <button onclick="deleteAndRefresh('${item.id}')"
-                  class="text-xs font-semibold py-2 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition">
+                  class="text-xs font-semibold py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition">
                   Delete
                 </button>
               </div>
@@ -695,6 +758,9 @@
           </div>
         `;
       }).join("");
+
+      grid.innerHTML = cardsHtml;
+      renderActivePlaceholders();
     }
 
     async function deleteAndRefresh(id) {
