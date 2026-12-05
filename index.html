@@ -118,7 +118,7 @@
       <span class="text-[11px] text-slate-400">9:16 Vertical • Saved natively in browser</span>
     </div>
 
-    <!-- Unified Gallery Grid (Active Loading Placeholders + Completed Videos) -->
+    <!-- Unified Gallery Grid -->
     <div id="unifiedGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
 
     <!-- Empty State -->
@@ -171,7 +171,7 @@
         </div>
       </div>
 
-      <!-- Main Input Row: Single Image Attachment + Video Prompt + Audio Prompt + Generate Button -->
+      <!-- Main Input Row -->
       <div class="flex items-end gap-2.5">
 
         <!-- 1-Image Reference Uploader / Thumbnail -->
@@ -221,6 +221,20 @@
 
   <script>
     const API_URL = "/.netlify/functions/studio";
+
+    function readableErr(err, fallback = "Something went wrong") {
+      if (!err) return fallback;
+      if (typeof err === "string") return err;
+      if (typeof err.message === "string" && err.message && err.message !== "error") return err.message;
+      if (typeof err.error === "string" && err.error) return err.error;
+      if (err.error && typeof err.error === "object") return readableErr(err.error, fallback);
+      if (typeof err.detail === "string") return err.detail;
+      try {
+        return JSON.stringify(err);
+      } catch (_) {
+        return fallback;
+      }
+    }
 
     // 1. PIN AUTHENTICATION
     let studioPin = sessionStorage.getItem("sr1_studio_pin") || "";
@@ -395,13 +409,14 @@
 
     function extractVideoUrl(data) {
       return (
-        data?.video_url ||
-        data?.url ||
+        data?.data?.result_urls?.[0] ||
         data?.result_urls?.[0] ||
-        data?.output?.video_url ||
-        data?.output?.url ||
         data?.data?.video_url ||
         data?.data?.url ||
+        data?.video_url ||
+        data?.url ||
+        data?.output?.video_url ||
+        data?.output?.url ||
         data?.data?.[0]?.url ||
         data?.result?.video_url ||
         data?.result?.video?.url ||
@@ -411,7 +426,7 @@
     }
 
     function escapeHtml(str) {
-      return (str || "").replace(/[&<>"']/g, (m) => ({
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
@@ -442,7 +457,7 @@
                    </div>`
             }
             <p class="text-xs font-extrabold ${job.isError ? "text-rose-700" : "text-slate-800"}">${escapeHtml(job.stepText)}</p>
-            <p class="text-[11px] ${job.isError ? "text-rose-600" : "text-slate-600"} mt-1.5 leading-relaxed">${escapeHtml(job.subText)}</p>
+            <p class="text-[11px] ${job.isError ? "text-rose-600 break-words max-h-32 overflow-y-auto" : "text-slate-600"} mt-1.5 leading-relaxed">${escapeHtml(job.subText)}</p>
             <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-blue-700 border border-blue-100">
               9:16 • ${job.autoAudio ? "Auto-Audio" : "Silent"}
             </span>
@@ -458,7 +473,7 @@
     function updateJobState(jobId, stepText, subText, isError = false) {
       if (!activeJobs[jobId]) return;
       activeJobs[jobId].stepText = stepText;
-      activeJobs[jobId].subText = subText;
+      activeJobs[jobId].subText = readableErr(subText);
       activeJobs[jobId].isError = isError;
       renderActivePlaceholders();
     }
@@ -504,7 +519,7 @@
             body: JSON.stringify({ action: "upload_ref", data_url: capturedRefImage })
           });
           const bridgeData = await bridgeRes.json();
-          if (!bridgeRes.ok) throw new Error(bridgeData.error || "Image upload failed");
+          if (!bridgeRes.ok) throw new Error(readableErr(bridgeData.error || bridgeData, "Image upload failed"));
           bridgedImageUrl = bridgeData.public_url;
         }
 
@@ -529,10 +544,16 @@
         });
 
         const createData = await createRes.json();
-        if (!createRes.ok) throw new Error(createData.error || "Failed to submit video task");
+        if (!createRes.ok) {
+          throw new Error(readableErr(createData.error || createData.raw || createData, "Failed to submit video task"));
+        }
 
         let silentVideoUrl = extractVideoUrl(createData);
         const taskId = createData.task_id || createData.id || createData.data?.task_id || createData.data?.id;
+
+        if (!silentVideoUrl && !taskId) {
+          throw new Error("No task_id returned from Wizzx: " + JSON.stringify(createData));
+        }
 
         if (!silentVideoUrl && taskId) {
           for (let attempt = 0; attempt < 90; attempt++) {
@@ -543,10 +564,10 @@
               body: JSON.stringify({ action: "video_status", task_id: taskId })
             });
             const pollData = await pollRes.json();
-            const status = (pollData.status || pollData.state || pollData.data?.status || "").toLowerCase();
+            const status = String(pollData.status || pollData.state || pollData.data?.status || "").toLowerCase();
 
             if (status === "failed" || status === "error") {
-              throw new Error(pollData.error || pollData.message || "Video generation failed.");
+              throw new Error(readableErr(pollData.data?.error || pollData.error || pollData.message || pollData.data || pollData, "Video generation failed."));
             }
 
             silentVideoUrl = extractVideoUrl(pollData);
@@ -582,7 +603,7 @@
 
           const audioSubmitData = await audioSubmitRes.json();
           if (!audioSubmitRes.ok) {
-            throw new Error(audioSubmitData.error || "MMAudio submission failed");
+            throw new Error(readableErr(audioSubmitData.error || audioSubmitData, "MMAudio submission failed"));
           }
 
           const falRequestId = audioSubmitData.request_id;
@@ -605,7 +626,7 @@
               break;
             }
             if (audioPollData.status === "FAILED") {
-              throw new Error("MMAudio V2 failed to render audio.");
+              throw new Error(readableErr(audioPollData.error || audioPollData, "MMAudio V2 failed to render audio."));
             }
           }
 
@@ -643,16 +664,16 @@
         delete activeJobs[jobId];
         await renderGallery();
       } catch (err) {
-        updateJobState(jobId, "Generation Failed", err.message, true);
+        updateJobState(jobId, "Generation Failed", readableErr(err), true);
         setTimeout(() => {
           delete activeJobs[jobId];
           renderActivePlaceholders();
           renderGallery();
-        }, 9000);
+        }, 12000);
       }
     }
 
-    // 5. RENDER BLOB GALLERY (9:16 ASPECT-MATCHED, NO BLACK BARS)
+    // 5. RENDER BLOB GALLERY
     let activeBlobUrls = [];
 
     async function renderGallery() {
@@ -682,7 +703,6 @@
 
         return `
           <div class="glass-panel rounded-2xl overflow-hidden flex flex-col justify-between border border-blue-100 hover:border-blue-300 transition">
-            <!-- Exact 9:16 Container (No Black Letterbox Bars) -->
             <div class="aspect-[9/16] w-full bg-gradient-to-br from-blue-50 to-emerald-50 relative overflow-hidden">
               <video src="${blobUrl}" controls playsinline loop class="w-full h-full object-cover"></video>
               <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow ${

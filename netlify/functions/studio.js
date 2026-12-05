@@ -10,6 +10,27 @@ function ensureTmpDir() {
   }
 }
 
+function formatError(val, fallback = "Unknown API error") {
+  if (!val) return fallback;
+  if (typeof val === "string") return val;
+  if (typeof val === "object") {
+    if (typeof val.message === "string" && val.message && val.message !== "error") return val.message;
+    if (typeof val.error === "string" && val.error) return val.error;
+    if (val.error && typeof val.error === "object") return formatError(val.error, fallback);
+    if (typeof val.detail === "string") return val.detail;
+    if (Array.isArray(val.detail)) {
+      return val.detail.map((d) => (d.loc ? `${d.loc.join(".")}: ${d.msg}` : d.msg || JSON.stringify(d))).join("; ");
+    }
+    if (typeof val.msg === "string") return val.msg;
+    try {
+      return JSON.stringify(val);
+    } catch (_) {
+      return fallback;
+    }
+  }
+  return String(val);
+}
+
 export async function handler(event, context) {
   const headers = {
     "Access-Control-Allow-Origin": "*",
@@ -43,7 +64,7 @@ export async function handler(event, context) {
         isBase64Encoded: true
       };
     } catch (err) {
-      return { statusCode: 500, body: "Bridge error: " + err.message };
+      return { statusCode: 500, body: "Bridge error: " + formatError(err) };
     }
   }
 
@@ -68,7 +89,7 @@ export async function handler(event, context) {
       return { statusCode: 200, headers: jsonHeaders, body: JSON.stringify({ ok: true }) };
     }
 
-    // 3. UPLOAD SINGLE REFERENCE IMAGE -> PUBLIC HTTPS URL (Zero Netlify Blobs config required!)
+    // 3. UPLOAD SINGLE REFERENCE IMAGE -> PUBLIC HTTPS URL
     if (body.action === "upload_ref") {
       const dataUrl = body.data_url || "";
       const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
@@ -140,7 +161,7 @@ export async function handler(event, context) {
       };
     }
 
-    // 4. WIZZX.AI VIDEO SUBMIT (Seedance Pro Fast / 2.0 Mini, Locked 9:16)
+    // 4. WIZZX.AI VIDEO SUBMIT (Seedance Pro Fast / 2.0 Mini, Locked 9:16 + Required `type` field)
     if (body.action === "video_submit") {
       const wizzxKey = process.env.WIZZX_API_KEY;
       if (!wizzxKey) {
@@ -152,13 +173,16 @@ export async function handler(event, context) {
       }
 
       const model = body.model || "seedance-pro-fast";
+      const hasImage = Boolean(body.image_url);
+
       const payload = {
         prompt: body.prompt,
-        duration: Number(body.duration) || 10,
+        type: hasImage ? "image-to-video" : "text-to-video",
+        duration: Number(body.duration) || 5,
         aspect_ratio: "9:16"
       };
 
-      if (body.image_url) {
+      if (hasImage) {
         payload.image_urls = [body.image_url];
       }
 
@@ -171,12 +195,22 @@ export async function handler(event, context) {
         body: JSON.stringify(payload)
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        data = { message: rawText };
+      }
+
       if (!res.ok) {
         return {
           statusCode: res.status,
           headers: jsonHeaders,
-          body: JSON.stringify({ error: data.message || data.error || "Wizzx submit failed", raw: data })
+          body: JSON.stringify({
+            error: formatError(data, `Wizzx HTTP ${res.status}`),
+            raw: data
+          })
         };
       }
 
@@ -195,12 +229,22 @@ export async function handler(event, context) {
         body: JSON.stringify({ task_id: body.task_id })
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        data = { message: rawText };
+      }
+
       if (!res.ok) {
         return {
           statusCode: res.status,
           headers: jsonHeaders,
-          body: JSON.stringify({ error: data.message || "Status check failed", raw: data })
+          body: JSON.stringify({
+            error: formatError(data, `Status HTTP ${res.status}`),
+            raw: data
+          })
         };
       }
 
@@ -239,7 +283,10 @@ export async function handler(event, context) {
         return {
           statusCode: res.status,
           headers: jsonHeaders,
-          body: JSON.stringify({ error: data.detail || data.message || "MMAudio submit failed", raw: data })
+          body: JSON.stringify({
+            error: formatError(data, `MMAudio HTTP ${res.status}`),
+            raw: data
+          })
         };
       }
 
@@ -277,7 +324,7 @@ export async function handler(event, context) {
     return {
       statusCode: 500,
       headers: jsonHeaders,
-      body: JSON.stringify({ error: err.message || "Server error" })
+      body: JSON.stringify({ error: formatError(err, "Server error") })
     };
   }
 }
