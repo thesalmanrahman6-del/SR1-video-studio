@@ -1,6 +1,14 @@
-import { getStore } from "@netlify/blobs";
+import fs from "fs";
+import path from "path";
 
 const WIZZX_BASE = "https://api.wizzx.ai";
+const TMP_DIR = "/tmp/sr1-img-bridge";
+
+function ensureTmpDir() {
+  if (!fs.existsSync(TMP_DIR)) {
+    fs.mkdirSync(TMP_DIR, { recursive: true });
+  }
+}
 
 export async function handler(event, context) {
   const headers = {
@@ -14,18 +22,17 @@ export async function handler(event, context) {
   }
 
   // 1. PUBLIC HTTPS IMAGE BRIDGE (/.netlify/functions/studio/img/<id>)
-  const path = event.path || "";
-  const imgMatch = path.match(/\/img\/([a-zA-Z0-9_-]+)$/);
+  const reqPath = event.path || "";
+  const imgMatch = reqPath.match(/\/img\/([a-zA-Z0-9_.-]+)$/);
   if (event.httpMethod === "GET" && imgMatch) {
     try {
+      ensureTmpDir();
       const imgId = imgMatch[1];
-      const store = getStore("sr1-ref-bridge");
-      const record = await store.get(imgId, { type: "json" });
-
-      if (!record || !record.base64) {
-        return { statusCode: 404, body: "Image not found or expired" };
+      const metaPath = path.join(TMP_DIR, `${imgId}.json`);
+      if (!fs.existsSync(metaPath)) {
+        return { statusCode: 404, body: "Image expired or not found" };
       }
-
+      const record = JSON.parse(fs.readFileSync(metaPath, "utf8"));
       return {
         statusCode: 200,
         headers: {
@@ -61,7 +68,7 @@ export async function handler(event, context) {
       return { statusCode: 200, headers: jsonHeaders, body: JSON.stringify({ ok: true }) };
     }
 
-    // 3. UPLOAD SINGLE REFERENCE IMAGE TO NETLIFY BLOBS BRIDGE
+    // 3. UPLOAD SINGLE REFERENCE IMAGE -> PUBLIC HTTPS URL (Zero Netlify Blobs config required!)
     if (body.action === "upload_ref") {
       const dataUrl = body.data_url || "";
       const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
@@ -75,10 +82,52 @@ export async function handler(event, context) {
 
       const mime = match[1];
       const base64 = match[2];
-      const imgId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const ext = mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg";
+      const fileName = `sr1_ref_${Date.now()}.${ext}`;
+      const falKey = process.env.FAL_KEY;
 
-      const store = getStore("sr1-ref-bridge");
-      await store.setJSON(imgId, { mime, base64, createdAt: Date.now() });
+      // Primary: Upload to fal.ai CDN storage using existing FAL_KEY
+      if (falKey) {
+        try {
+          const initRes = await fetch("https://rest.alpha.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3", {
+            method: "POST",
+            headers: {
+              "Authorization": `Key ${falKey}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              file_name: fileName,
+              content_type: mime
+            })
+          });
+
+          if (initRes.ok) {
+            const initData = await initRes.json();
+            if (initData.upload_url && initData.file_url) {
+              const binaryBuf = Buffer.from(base64, "base64");
+              const putRes = await fetch(initData.upload_url, {
+                method: "PUT",
+                headers: { "Content-Type": mime },
+                body: binaryBuf
+              });
+              if (putRes.ok) {
+                return {
+                  statusCode: 200,
+                  headers: jsonHeaders,
+                  body: JSON.stringify({ public_url: initData.file_url })
+                };
+              }
+            }
+          }
+        } catch (_) {
+          // Fallback to /tmp bridge
+        }
+      }
+
+      // Fallback: Local /tmp HTTPS bridge
+      ensureTmpDir();
+      const imgId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      fs.writeFileSync(path.join(TMP_DIR, `${imgId}.json`), JSON.stringify({ mime, base64 }));
 
       const host = event.headers["x-forwarded-host"] || event.headers.host;
       const proto = event.headers["x-forwarded-proto"] || "https";

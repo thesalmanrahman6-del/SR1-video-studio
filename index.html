@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SR1 Media — AI Video & Auto-Audio Studio</title>
+  <link rel="icon" type="image/jpeg" href="/logo.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -60,21 +61,8 @@
   <!-- PIN Lock Modal -->
   <div id="pinModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-4">
     <div class="bg-white border border-blue-100 rounded-3xl max-w-sm w-full p-7 shadow-2xl text-center">
-      <!-- Custom SR1 Logo SVG -->
-      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-600 via-sky-500 to-emerald-500 p-0.5 shadow-lg">
-        <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
-          <svg viewBox="0 0 120 60" class="w-12 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="sr1GradModal" x1="0" y1="0" x2="120" y2="60" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#2563eb"/>
-                <stop offset="100%" stop-color="#10b981"/>
-              </linearGradient>
-            </defs>
-            <path d="M12 42C12 46 17 49 25 49C34 49 39 45 39 39C39 33 34 31 25 29C17 27 14 25 14 20C14 15 19 12 26 12C33 12 37 15 38 19" stroke="url(#sr1GradModal)" stroke-width="6.5" stroke-linecap="round"/>
-            <path d="M51 48V13H66C73 13 78 17 78 24C78 30 73 34 66 34H51M65 34L78 48" stroke="url(#sr1GradModal)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M92 20L102 13V48M91 48H112" stroke="#10b981" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
+      <div class="w-20 h-20 mx-auto mb-4 rounded-2xl overflow-hidden shadow-lg border-2 border-blue-100 bg-[#333333] flex items-center justify-center">
+        <img src="/logo.jpg" alt="SR1 Logo" class="w-full h-full object-cover" />
       </div>
       <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">SR1 Media Studio</h2>
       <p class="text-xs text-slate-500 mt-1 mb-5">Enter team PIN to unlock Video + Auto-Audio Playground</p>
@@ -92,19 +80,8 @@
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-blue-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <!-- SR1 Custom Brand Logo -->
-        <div class="h-10 px-3 rounded-xl bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200/80 flex items-center justify-center shadow-xs">
-          <svg viewBox="0 0 120 60" class="w-11 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="sr1GradNav" x1="0" y1="0" x2="120" y2="60" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#2563eb"/>
-                <stop offset="100%" stop-color="#10b981"/>
-              </linearGradient>
-            </defs>
-            <path d="M12 42C12 46 17 49 25 49C34 49 39 45 39 39C39 33 34 31 25 29C17 27 14 25 14 20C14 15 19 12 26 12C33 12 37 15 38 19" stroke="url(#sr1GradNav)" stroke-width="7" stroke-linecap="round"/>
-            <path d="M51 48V13H66C73 13 78 17 78 24C78 30 73 34 66 34H51M65 34L78 48" stroke="url(#sr1GradNav)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M92 20L102 13V48M91 48H112" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+        <div class="w-10 h-10 rounded-xl overflow-hidden border border-blue-200 shadow-sm bg-[#333333] shrink-0">
+          <img src="/logo.jpg" alt="SR1 Logo" class="w-full h-full object-cover" />
         </div>
         <div>
           <div class="flex items-center gap-2">
@@ -146,8 +123,8 @@
 
     <!-- Empty State -->
     <div id="emptyState" class="glass-panel rounded-3xl p-14 text-center max-w-xl mx-auto mt-8">
-      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-100 to-emerald-100 text-blue-600 flex items-center justify-center font-bold text-xl shadow-xs">
-        ▶
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl overflow-hidden shadow-md border border-blue-100 bg-[#333333]">
+        <img src="/logo.jpg" alt="SR1" class="w-full h-full object-cover" />
       </div>
       <h3 class="text-base font-bold text-slate-800">Ready to Create</h3>
       <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
@@ -245,9 +222,7 @@
   <script>
     const API_URL = "/.netlify/functions/studio";
 
-    // ==========================================
     // 1. PIN AUTHENTICATION
-    // ==========================================
     let studioPin = sessionStorage.getItem("sr1_studio_pin") || "";
 
     async function verifyPin(silent = false) {
@@ -294,9 +269,7 @@
 
     if (studioPin) verifyPin(true);
 
-    // ==========================================
     // 2. NATIVE INDEXEDDB BLOB STORAGE
-    // ==========================================
     const DB_NAME = "SR1_VideoAudio_DB";
     const STORE_NAME = "videos";
     let dbInstance = null;
@@ -357,9 +330,7 @@
       tx.oncomplete = () => renderGallery();
     }
 
-    // ==========================================
     // 3. SINGLE REFERENCE IMAGE & PROMPT REUSE
-    // ==========================================
     let singleRefDataUrl = null;
 
     function setReferenceImage(dataUrl) {
@@ -418,11 +389,9 @@
       setTimeout(() => promptEl.classList.remove("ring-2", "ring-emerald-400"), 1200);
     }
 
-    // ==========================================
     // 4. IN-GRID 9:16 SHIMMER PLACEHOLDER + PIPELINE
-    // ==========================================
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    let activeJobs = {}; // jobId -> { id, prompt, stepText, subText, isError }
+    let activeJobs = {};
 
     function extractVideoUrl(data) {
       return (
@@ -449,7 +418,6 @@
 
     function renderActivePlaceholders() {
       const grid = document.getElementById("unifiedGalleryGrid");
-      // Remove existing job cards first
       document.querySelectorAll("[data-job-card]").forEach((el) => el.remove());
 
       const jobs = Object.values(activeJobs).sort((a, b) => Number(b.id) - Number(a.id));
@@ -521,13 +489,13 @@
       renderActivePlaceholders();
 
       try {
-        // STEP 0: Bridge single reference image to Public HTTPS URL via Netlify Blobs
+        // STEP 0: Bridge single reference image to Public HTTPS URL
         let bridgedImageUrl = null;
         if (capturedRefImage) {
           updateJobState(
             jobId,
-            "Bridging Reference Frame...",
-            "Uploading 1 starting image to HTTPS bridge..."
+            "Uploading Reference Frame...",
+            "Converting starting image to HTTPS URL..."
           );
 
           const bridgeRes = await fetch(API_URL, {
@@ -536,7 +504,7 @@
             body: JSON.stringify({ action: "upload_ref", data_url: capturedRefImage })
           });
           const bridgeData = await bridgeRes.json();
-          if (!bridgeRes.ok) throw new Error(bridgeData.error || "Image bridge upload failed");
+          if (!bridgeRes.ok) throw new Error(bridgeData.error || "Image upload failed");
           bridgedImageUrl = bridgeData.public_url;
         }
 
@@ -684,9 +652,7 @@
       }
     }
 
-    // ==========================================
     // 5. RENDER BLOB GALLERY (9:16 ASPECT-MATCHED, NO BLACK BARS)
-    // ==========================================
     let activeBlobUrls = [];
 
     async function renderGallery() {
