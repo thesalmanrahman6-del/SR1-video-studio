@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SR1 Media — AI Video & Auto-Audio Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 52%, #ecfdf5 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid #dbeafe;
+      box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.08);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.35);
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .shimmer {
+      background: linear-gradient(90deg, #eff6ff 25%, #d1fae5 50%, #eff6ff 75%);
+      background-size: 200% 100%;
+      animation: shimmerAnim 1.6s infinite;
+    }
+    @keyframes shimmerAnim {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 999px; }
+  </style>
+</head>
+<body>
+
+  <!-- PIN Lock Modal -->
+  <div id="pinModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-4">
+    <div class="bg-white border border-blue-100 rounded-2xl max-w-sm w-full p-7 shadow-2xl text-center">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+        SR1
+      </div>
+      <h2 class="text-xl font-bold text-slate-900">SR1 Media Studio</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-5">Enter team PIN to unlock Video + Auto-Audio Playground</p>
+      <input id="pinInput" type="password" placeholder="••••••"
+        class="w-full text-center tracking-widest text-lg font-semibold px-4 py-3 rounded-xl border border-blue-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"
+        onkeydown="if(event.key==='Enter') verifyPin()" />
+      <p id="pinError" class="text-xs text-rose-600 font-medium hidden mb-3">Invalid PIN. Try again.</p>
+      <button id="pinBtn" onclick="verifyPin()" class="w-full py-3 rounded-xl font-semibold btn-primary shadow">
+        Unlock Studio
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-blue-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
+          SR1
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">SR1 Media Studio</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Video + Auto-Audio
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Seedance Pro Fast × MMAudio V2 • Native Blob Storage</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="storageBadge" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-100">
+          0 Videos Saved
+        </span>
+        <button onclick="clearAllVideos()" class="text-xs font-medium px-3 py-1.5 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition">
+          Clear Storage
+        </button>
+        <button onclick="logoutPin()" class="text-xs font-medium px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+          Lock
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Control Panel -->
+    <section class="lg:col-span-5 space-y-5">
+      <div class="glass-panel rounded-2xl p-5 space-y-4">
+
+        <!-- Model & Duration/Ratio -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Video Model</label>
+            <select id="modelSelect" class="w-full text-sm px-3 py-2.5 rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="seedance-pro-fast" selected>Seedance Pro Fast</option>
+              <option value="seedance-2.0-mini">Seedance 2.0 Mini (Native Audio)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Duration & Ratio</label>
+            <div class="flex gap-2">
+              <select id="durationSelect" class="w-1/2 text-sm px-2.5 py-2.5 rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="5">5s</option>
+                <option value="10" selected>10s</option>
+              </select>
+              <select id="ratioSelect" class="w-1/2 text-sm px-2.5 py-2.5 rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="9:16" selected>9:16</option>
+                <option value="16:9">16:9</option>
+                <option value="1:1">1:1</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auto-Audio Toggle Card -->
+        <div class="p-3.5 rounded-xl bg-gradient-to-r from-blue-50 to-emerald-50 border border-emerald-200/80 flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="text-xs font-bold text-slate-800">Auto-Audio Sync (MMAudio V2)</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-0.5">Auto-generates & merges SFX/BGM right after video renders</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="autoAudioToggle" class="sr-only peer" checked onchange="toggleAudioPromptBox()">
+            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+          </label>
+        </div>
+
+        <!-- Character Presets -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-slate-700">Character Tags</label>
+            <span class="text-[11px] text-slate-400">Click to insert</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="appendCharacter('Peigengoo')" class="text-xs px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-medium transition">+ Peigengoo</button>
+            <button type="button" onclick="appendCharacter('Sanana Bex')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium transition">+ Sanana Bex</button>
+            <button type="button" onclick="appendCharacter('Pigeon Shawty')" class="text-xs px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-medium transition">+ Pigeon Shawty</button>
+            <button type="button" onclick="appendCharacter('Pigeon Wife')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium transition">+ Pigeon Wife</button>
+            <button type="button" onclick="appendCharacter('Pigeon Police')" class="text-xs px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-medium transition">+ Pigeon Police</button>
+          </div>
+        </div>
+
+        <!-- Video Prompt -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-slate-700">Video Prompt</label>
+            <button type="button" onclick="document.getElementById('videoPrompt').value=''" class="text-[11px] text-slate-400 hover:text-slate-600">Clear</button>
+          </div>
+          <textarea id="videoPrompt" rows="4" placeholder="Describe the 3D scene, camera movement, and action..."
+            class="w-full text-sm p-3 rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+        </div>
+
+        <!-- Optional Audio Prompt -->
+        <div id="audioPromptWrapper">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-emerald-800">Sound / Foley Prompt <span class="font-normal text-slate-400">(Optional)</span></label>
+          </div>
+          <input id="audioPrompt" type="text" placeholder="Leave blank to auto-use video prompt, or specify: footsteps, cartoon boing, city traffic..."
+            class="w-full text-xs p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <!-- Single Reference Image Upload -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-slate-700">Reference Image <span class="text-slate-400 font-normal">(Optional • 1 Frame)</span></label>
+            <button id="removeRefBtn" type="button" onclick="clearReference()" class="text-[11px] text-rose-500 hover:underline hidden">Remove Image</button>
+          </div>
+
+          <label id="uploadDropzone" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-blue-200 rounded-xl cursor-pointer bg-blue-50/40 hover:bg-blue-50 transition">
+            <span class="text-xs font-semibold text-blue-700">+ Upload Starting Frame (1 Image)</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">PNG, JPG, WEBP • Auto-bridged via HTTPS</span>
+            <input id="refFileInput" type="file" accept="image/*" class="hidden" onchange="handleSingleRefUpload(event)" />
+          </label>
+
+          <div id="singleRefPreview" class="hidden mt-2 relative rounded-xl overflow-hidden border border-blue-200 bg-slate-100 max-h-48">
+            <img id="singleRefImg" src="" class="w-full max-h-48 object-contain mx-auto" />
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button id="generateBtn" onclick="startGenerationPipeline()" class="w-full py-3.5 rounded-xl font-bold text-sm btn-primary shadow-md flex items-center justify-center gap-2">
+          <span>Generate Video with Auto-Audio</span>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- Right Gallery & Output Feed -->
+    <section class="lg:col-span-7 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Generated Videos (Local Blob Gallery)</h2>
+        <span class="text-xs text-slate-500">Stored directly in browser IndexedDB</span>
+      </div>
+
+      <!-- Active Jobs / Loading Placeholders -->
+      <div id="activeJobsContainer" class="space-y-4"></div>
+
+      <!-- Saved Videos Grid -->
+      <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="glass-panel rounded-2xl p-12 text-center">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-lg">
+          ▶
+        </div>
+        <h3 class="text-sm font-bold text-slate-800">No videos generated yet</h3>
+        <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+          Write a prompt on the left (and optionally upload 1 reference image). Your video will render via Seedance and automatically receive synced audio via MMAudio V2.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const API_URL = "/.netlify/functions/studio";
+
+    // 1. PIN AUTHENTICATION
+    let studioPin = sessionStorage.getItem("sr1_studio_pin") || "";
+
+    async function verifyPin(silent = false) {
+      const inputVal = silent ? studioPin : document.getElementById("pinInput").value.trim();
+      if (!inputVal) return;
+
+      const btn = document.getElementById("pinBtn");
+      const errEl = document.getElementById("pinError");
+      if (btn) btn.textContent = "Verifying...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-studio-pin": inputVal },
+          body: JSON.stringify({ action: "verify_pin" })
+        });
+
+        if (res.ok) {
+          studioPin = inputVal;
+          sessionStorage.setItem("sr1_studio_pin", studioPin);
+          document.getElementById("pinModal").classList.add("hidden");
+          errEl.classList.add("hidden");
+        } else {
+          sessionStorage.removeItem("sr1_studio_pin");
+          document.getElementById("pinModal").classList.remove("hidden");
+          if (!silent) errEl.classList.remove("hidden");
+        }
+      } catch (e) {
+        if (!silent) {
+          errEl.textContent = "Connection error. Check Netlify deployment.";
+          errEl.classList.remove("hidden");
+        }
+      } finally {
+        if (btn) btn.textContent = "Unlock Studio";
+      }
+    }
+
+    function logoutPin() {
+      sessionStorage.removeItem("sr1_studio_pin");
+      studioPin = "";
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinModal").classList.remove("hidden");
+    }
+
+    if (studioPin) verifyPin(true);
+
+    // 2. NATIVE INDEXEDDB BLOB STORAGE
+    const DB_NAME = "SR1_VideoAudio_DB";
+    const STORE_NAME = "videos";
+    let dbInstance = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveVideoBlobRecord(record) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function getAllVideoRecords() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function deleteVideoRecord(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function clearAllVideos() {
+      if (!confirm("Delete all locally saved videos from this browser?")) return;
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = () => renderGallery();
+    }
+
+    // 3. SINGLE REFERENCE IMAGE & UI HELPERS
+    let singleRefDataUrl = null;
+
+    function handleSingleRefUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        singleRefDataUrl = e.target.result;
+        document.getElementById("singleRefImg").src = singleRefDataUrl;
+        document.getElementById("singleRefPreview").classList.remove("hidden");
+        document.getElementById("uploadDropzone").classList.add("hidden");
+        document.getElementById("removeRefBtn").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function clearReference() {
+      singleRefDataUrl = null;
+      document.getElementById("singleRefImg").src = "";
+      document.getElementById("singleRefPreview").classList.add("hidden");
+      document.getElementById("uploadDropzone").classList.remove("hidden");
+      document.getElementById("removeRefBtn").classList.add("hidden");
+    }
+
+    function appendCharacter(name) {
+      const box = document.getElementById("videoPrompt");
+      const current = box.value.trim();
+      box.value = current ? `${current}, ${name}` : `${name} `;
+      box.focus();
+    }
+
+    function toggleAudioPromptBox() {
+      const enabled = document.getElementById("autoAudioToggle").checked;
+      document.getElementById("audioPromptWrapper").style.display = enabled ? "block" : "none";
+    }
+
+    function reusePrompt(encodedPrompt, encodedAudioPrompt) {
+      document.getElementById("videoPrompt").value = decodeURIComponent(encodedPrompt);
+      document.getElementById("audioPrompt").value = decodeURIComponent(encodedAudioPrompt || "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 4. AUTO-AUDIO GENERATION PIPELINE
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function extractVideoUrl(data) {
+      return (
+        data?.video_url ||
+        data?.url ||
+        data?.result_urls?.[0] ||
+        data?.output?.video_url ||
+        data?.output?.url ||
+        data?.data?.video_url ||
+        data?.data?.url ||
+        data?.data?.[0]?.url ||
+        data?.result?.video_url ||
+        data?.result?.video?.url ||
+        data?.video?.url ||
+        null
+      );
+    }
+
+    function createJobPlaceholder(jobId, prompt, autoAudio) {
+      const container = document.getElementById("activeJobsContainer");
+      const card = document.createElement("div");
+      card.id = `job_${jobId}`;
+      card.className = "glass-panel rounded-2xl p-4 border-l-4 border-l-blue-600 space-y-3";
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-blue-700 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping"></span>
+            <span id="statusText_${jobId}">Initializing generation...</span>
+          </span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+            ${autoAudio ? "Auto-Audio ON" : "Silent Mode"}
+          </span>
+        </div>
+        <div class="w-full h-44 rounded-xl shimmer flex flex-col items-center justify-center text-center p-4">
+          <p id="subStatus_${jobId}" class="text-xs font-semibold text-slate-700">Preparing task...</p>
+          <p class="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-md">${escapeHtml(prompt)}</p>
+        </div>
+      `;
+      container.prepend(card);
+      document.getElementById("emptyState").classList.add("hidden");
+    }
+
+    function updateJobPlaceholder(jobId, mainText, subText, isError = false) {
+      const mainEl = document.getElementById(`statusText_${jobId}`);
+      const subEl = document.getElementById(`subStatus_${jobId}`);
+      if (mainEl) {
+        mainEl.textContent = mainText;
+        if (isError) mainEl.className = "text-xs font-bold text-rose-600";
+      }
+      if (subEl) subEl.textContent = subText;
+    }
+
+    function removeJobPlaceholder(jobId) {
+      const el = document.getElementById(`job_${jobId}`);
+      if (el) el.remove();
+    }
+
+    async function startGenerationPipeline() {
+      const prompt = document.getElementById("videoPrompt").value.trim();
+      if (!prompt) {
+        alert("Please enter a video prompt first.");
+        return;
+      }
+
+      const model = document.getElementById("modelSelect").value;
+      const duration = Number(document.getElementById("durationSelect").value);
+      const aspect_ratio = document.getElementById("ratioSelect").value;
+      const autoAudio = document.getElementById("autoAudioToggle").checked;
+      const customAudioPrompt = document.getElementById("audioPrompt").value.trim();
+
+      const jobId = Date.now().toString();
+      createJobPlaceholder(jobId, prompt, autoAudio);
+
+      try {
+        // STEP 0: Bridge single reference image to Public HTTPS URL via Netlify Blobs
+        let bridgedImageUrl = null;
+        if (singleRefDataUrl) {
+          updateJobPlaceholder(
+            jobId,
+            "Uploading reference image to HTTPS bridge...",
+            "Converting local image to public URL for Seedance..."
+          );
+
+          const bridgeRes = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-studio-pin": studioPin },
+            body: JSON.stringify({ action: "upload_ref", data_url: singleRefDataUrl })
+          });
+          const bridgeData = await bridgeRes.json();
+          if (!bridgeRes.ok) throw new Error(bridgeData.error || "Image bridge upload failed");
+          bridgedImageUrl = bridgeData.public_url;
+        }
+
+        // STEP 1: Submit Video Task to Wizzx.ai
+        updateJobPlaceholder(
+          jobId,
+          "Step 1/2: Generating video via Seedance...",
+          "Rendering video frames on Wizzx..."
+        );
+
+        const createRes = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-studio-pin": studioPin },
+          body: JSON.stringify({
+            action: "video_submit",
+            model,
+            prompt,
+            duration,
+            aspect_ratio,
+            image_url: bridgedImageUrl
+          })
+        });
+
+        const createData = await createRes.json();
+        if (!createRes.ok) throw new Error(createData.error || "Failed to submit video task");
+
+        let silentVideoUrl = extractVideoUrl(createData);
+        const taskId = createData.task_id || createData.id || createData.data?.task_id || createData.data?.id;
+
+        if (!silentVideoUrl && taskId) {
+          for (let attempt = 0; attempt < 90; attempt++) {
+            await sleep(3000);
+            const pollRes = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-studio-pin": studioPin },
+              body: JSON.stringify({ action: "video_status", task_id: taskId })
+            });
+            const pollData = await pollRes.json();
+            const status = (pollData.status || pollData.state || pollData.data?.status || "").toLowerCase();
+
+            if (status === "failed" || status === "error") {
+              throw new Error(pollData.error || pollData.message || "Video generation failed.");
+            }
+
+            silentVideoUrl = extractVideoUrl(pollData);
+            if (silentVideoUrl) break;
+          }
+        }
+
+        if (!silentVideoUrl) {
+          throw new Error("Timed out waiting for Wizzx video URL.");
+        }
+
+        let finalVideoUrl = silentVideoUrl;
+        let hasAudio = model === "seedance-2.0-mini";
+
+        // STEP 2: Auto-Audio via fal.ai MMAudio V2
+        if (autoAudio && model !== "seedance-2.0-mini") {
+          updateJobPlaceholder(
+            jobId,
+            "Step 2/2: Generating & syncing audio via MMAudio V2...",
+            "Video ready! Adding foley sound effects & ambience..."
+          );
+
+          const audioSubmitRes = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-studio-pin": studioPin },
+            body: JSON.stringify({
+              action: "audio_submit",
+              video_url: silentVideoUrl,
+              prompt: customAudioPrompt || prompt,
+              duration
+            })
+          });
+
+          const audioSubmitData = await audioSubmitRes.json();
+          if (!audioSubmitRes.ok) {
+            throw new Error(audioSubmitData.error || "MMAudio submission failed");
+          }
+
+          const falRequestId = audioSubmitData.request_id;
+          let mergedUrl = null;
+
+          for (let attempt = 0; attempt < 60; attempt++) {
+            await sleep(2500);
+            const audioPollRes = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-studio-pin": studioPin },
+              body: JSON.stringify({ action: "audio_status", request_id: falRequestId })
+            });
+            const audioPollData = await audioPollRes.json();
+
+            if (audioPollData.status === "COMPLETED") {
+              mergedUrl =
+                audioPollData.result?.video?.url ||
+                audioPollData.result?.data?.video?.url ||
+                null;
+              break;
+            }
+            if (audioPollData.status === "FAILED") {
+              throw new Error("MMAudio V2 failed to render audio.");
+            }
+          }
+
+          if (!mergedUrl) {
+            throw new Error("Timed out waiting for MMAudio V2 output.");
+          }
+
+          finalVideoUrl = mergedUrl;
+          hasAudio = true;
+        }
+
+        // STEP 3: Save Final MP4 Blob in Browser IndexedDB
+        updateJobPlaceholder(
+          jobId,
+          "Finalizing: Saving MP4 Blob to browser storage...",
+          "Almost done..."
+        );
+
+        const videoFetch = await fetch(finalVideoUrl);
+        const videoBlob = await videoFetch.blob();
+
+        await saveVideoBlobRecord({
+          id: jobId,
+          prompt,
+          audioPrompt: customAudioPrompt,
+          model,
+          duration,
+          aspect_ratio,
+          hasAudio,
+          blob: videoBlob,
+          createdAt: Date.now()
+        });
+
+        removeJobPlaceholder(jobId);
+        await renderGallery();
+      } catch (err) {
+        updateJobPlaceholder(jobId, "Generation Error", err.message, true);
+        setTimeout(() => removeJobPlaceholder(jobId), 10000);
+      }
+    }
+
+    // 5. RENDER BLOB GALLERY
+    function escapeHtml(str) {
+      return (str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    let activeBlobUrls = [];
+
+    async function renderGallery() {
+      activeBlobUrls.forEach((u) => URL.revokeObjectURL(u));
+      activeBlobUrls = [];
+
+      const records = await getAllVideoRecords();
+      const grid = document.getElementById("galleryGrid");
+      const emptyState = document.getElementById("emptyState");
+      const badge = document.getElementById("storageBadge");
+
+      badge.textContent = `${records.length} Video${records.length === 1 ? "" : "s"} Saved`;
+
+      if (records.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      grid.innerHTML = records.map((item) => {
+        const blobUrl = URL.createObjectURL(item.blob);
+        activeBlobUrls.push(blobUrl);
+        const encPrompt = encodeURIComponent(item.prompt || "");
+        const encAudio = encodeURIComponent(item.audioPrompt || "");
+
+        return `
+          <div class="glass-panel rounded-2xl overflow-hidden flex flex-col justify-between border border-blue-100">
+            <div class="bg-slate-900 relative">
+              <video src="${blobUrl}" controls playsinline loop class="w-full max-h-80 object-contain mx-auto"></video>
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow ${
+                item.hasAudio
+                  ? "bg-emerald-500 text-white"
+                  : "bg-slate-700 text-slate-200"
+              }">
+                ${item.hasAudio ? "🔊 Audio Synced" : "🔇 Silent"}
+              </span>
+            </div>
+
+            <div class="p-3.5 space-y-2.5">
+              <p class="text-xs text-slate-700 line-clamp-2 font-medium">${escapeHtml(item.prompt)}</p>
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>${item.model} • ${item.duration}s • ${item.aspect_ratio}</span>
+                <span>${new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 pt-1">
+                <a href="${blobUrl}" download="SR1_${item.id}.mp4"
+                  class="text-center text-xs font-semibold py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                  Download
+                </a>
+                <button onclick="reusePrompt('${encPrompt}', '${encAudio}')"
+                  class="text-xs font-semibold py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">
+                  Reuse Prompt
+                </button>
+                <button onclick="deleteAndRefresh('${item.id}')"
+                  class="text-xs font-semibold py-2 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition">
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function deleteAndRefresh(id) {
+      await deleteVideoRecord(id);
+      await renderGallery();
+    }
+
+    renderGallery();
+  </script>
+</body>
+</html>
